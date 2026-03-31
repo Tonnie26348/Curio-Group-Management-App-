@@ -1,3 +1,5 @@
+from django.http import JsonResponse
+from .ai_assistant import get_task_suggestion
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -244,3 +246,26 @@ def member_profile(request, user_id):
         "documents": documents,
         "group": group,
     })
+
+
+def ai_suggest_view(request):
+    # For testing, we will use fake data. 
+    # Later, you can swap these for actual database queries from your group models!
+    members = ["Garang", "Faith", "Daniella", "kasi"]
+    tasks = [
+        "Create database schemas (High Complexity)", 
+        "Design dashboard UI (Medium Complexity)", 
+        "Write user authentication (High Complexity)", 
+        "Test API endpoints (Low Complexity)"
+    ]
+
+    try:
+        # Ask the brain for a suggestion
+        suggestion = get_task_suggestion(members, tasks)
+        
+        # Send the answer back to the website
+        return JsonResponse({'status': 'success', 'data': suggestion})
+    
+    except Exception as e:
+        # If the AI is busy or internet is down, don't crash the site!
+        return JsonResponse({'status': 'error', 'message': str(e)})

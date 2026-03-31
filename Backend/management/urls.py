@@ -15,4 +15,5 @@ urlpatterns = [
     path("document/upload/", views.upload_document, name="upload_document"),
     path("document/<int:pk>/delete/", views.document_delete, name="document_delete"),
     path("member/<int:user_id>/", views.member_profile, name="member_profile"),
+    path("ai-suggest/", views.ai_suggest_view, name='ai_suggest'),
 ]

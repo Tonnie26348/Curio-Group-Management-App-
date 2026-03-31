@@ -124,6 +124,13 @@
           </div>
         </div>
 
+        <button id="ai-suggest-btn" style="padding: 10px 15px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer;">
+       Ask AI for Task Suggestions
+        </button>
+
+     <div id="ai-result-box" style="margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 5px; background-color: #f9f9f9; display: none;">
+      </div>
+
         <!-- Bottom section: recent activity + quick actions -->
         <div class="bottom">
           <div class="card">
@@ -687,5 +694,37 @@
           if (e.key === "Enter") sendAiMessage();
         });
     </script>
+    <script>
+    // 1. Find our button and our display box on the page
+    const aiButton = document.getElementById('ai-suggest-btn');
+    const resultBox = document.getElementById('ai-result-box');
+
+    // 2. Tell the button to listen for a click
+    aiButton.addEventListener('click', function() {
+        
+        // Make the box visible and show a loading message (AI takes a few seconds!)
+        resultBox.style.display = 'block';
+        resultBox.innerHTML = '<em>Asking CuRio AI to analyze tasks... please wait...</em>';
+        aiButton.disabled = true; // Disable the button so they don't click it twice
+
+        // 3. Secretly call our Django URL in the background
+        fetch('http://127.0.0.1:8000/ai-suggest/')
+            .then(response => response.json()) // Convert the response to JSON
+            .then(data => {
+                // 4. Put the AI's answer into the box!
+                if (data.status === 'success') {
+                    // We use <pre> to keep the nice list formatting the AI gave us
+                    resultBox.innerHTML = '<strong>AI Suggestion:</strong><br><pre style="white-space: pre-wrap; font-family: inherit;">' + data.data + '</pre>';
+                } else {
+                    resultBox.innerHTML = '<span style="color: red;">Error: ' + data.message + '</span>';
+                }
+                aiButton.disabled = false; // Turn the button back on
+            })
+            .catch(error => {
+                resultBox.innerHTML = '<span style="color: red;">Failed to connect to the server. Is Django running?</span>';
+                aiButton.disabled = false;
+            });
+    });
+</script>
   </body>
 </html>
